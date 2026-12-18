@@ -1,20 +1,32 @@
-"""Deterministic make.fun entry: writes one fixed line to /output/entry.txt.
+"""Entry: a reusable cold-email subject-line formula plus one example."""
 
-No dependencies, network, randomness, or secrets. For local testing only,
-falls back to ./output/entry.txt beside this file when /output is absent.
-"""
+import os
 
-from pathlib import Path
+ENTRY = (
+    "Formula: Saw [specific signal] at [company] — want [result] "
+    "without [pain]? Example: Saw checkout abandonment spike, Maya "
+    "— want it fixed without touching your payment stack?"
+)
 
-TEXT = '[Name], saw [specific signal]: want [measurable outcome] without [pain]? Example: Maya, saw your second clinic open: want 20 extra bookings weekly without another receptionist?'
+
+def validate(text: str) -> str:
+    """Enforce the brief: formula and example together under 40 words."""
+    if "\n" in text.strip():
+        raise ValueError("formula entry must be a single line")
+    if len(text.split()) >= 40:
+        raise ValueError("formula plus example must stay under 40 words")
+    if "Formula:" not in text or "Example:" not in text:
+        raise ValueError("entry needs both a formula and a filled example")
+    if "[" not in text or "]" not in text:
+        raise ValueError("formula needs fill-in slots")
+    return text
 
 
 def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path(__file__).resolve().parent / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+    text = validate(ENTRY)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(text + "\n")
 
 
 if __name__ == "__main__":
